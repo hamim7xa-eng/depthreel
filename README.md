@@ -3,6 +3,8 @@
 **Turn any video into a grayscale depth-map video — white = near, black = far —
 locally on your CPU. No uploads, no API keys, no GPU required.**
 
+> ▶️ **Try it free in your browser:** https://nababuddin.github.io/depthreel/ — no install, nothing uploaded (first 15s, runs on your device).
+
 Built for AI video creators who need a clean depth pass as a control /
 reference signal: ControlNet-style depth conditioning, motion & structure
 guidance for video models, relighting and VFX compositing, parallax and
