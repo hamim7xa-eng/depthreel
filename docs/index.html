@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DepthReel — Video to Depth Map, Free in Your Browser</title>
+<meta name="description" content="Turn any video into a grayscale depth-map video (white = near, black = far) for AI video workflows. Runs 100% in your browser — no uploads, no server, no sign-up.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='18' fill='url(%23g)'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="hero">
+  <div class="brand">EMPEROR&nbsp;AI</div>
+  <h1>Depth<span class="gold">Reel</span></h1>
+  <p class="tagline">Turn any video into a depth-map video — <strong>white = near, black = far</strong> —
+     for ControlNet depth, ComfyUI and AI video workflows.</p>
+  <p class="free-badge">100% free · runs in your browser · nothing is uploaded</p>
+  <p class="hero-links">
+    <a href="https://github.com/nababuddin/depthreel" target="_blank" rel="noopener">⭐ GitHub repo &amp; CLI (full quality MP4)</a>
+  </p>
+</header>
+
+<main>
+  <section class="card" id="drop-card">
+    <div id="dropzone" tabindex="0" role="button" aria-label="Drop a video or image, or click to choose a file">
+      <div class="dz-icon">🎬</div>
+      <p class="dz-title">Drop a video or image here</p>
+      <p class="dz-sub">or click to choose a file · MP4 / WebM / MOV video, or JPG / PNG image</p>
+      <p class="dz-limits">Browser demo limits: first <strong>15 seconds</strong>, output max <strong>854px</strong> long side, no audio.
+        Need full length / full resolution / MP4? Use the free
+        <a href="https://github.com/nababuddin/depthreel" target="_blank" rel="noopener">DepthReel CLI</a>.</p>
+    </div>
+    <input type="file" id="file-input" accept="video/*,image/*" hidden>
+    <p id="file-info" class="file-info" hidden></p>
+  </section>
+
+  <section class="card previews" id="preview-card" hidden>
+    <figure>
+      <figcaption>Original</figcaption>
+      <video id="src-video" controls muted playsinline hidden></video>
+      <img id="src-image" alt="Your uploaded image" hidden>
+    </figure>
+    <figure>
+      <figcaption>Depth map <span class="dim">(white = near)</span></figcaption>
+      <canvas id="out-canvas" hidden></canvas>
+      <video id="out-video" controls loop muted playsinline hidden></video>
+      <img id="out-image" alt="Depth map result" hidden>
+      <p id="out-placeholder" class="placeholder">Your depth map will appear here</p>
+    </figure>
+  </section>
+
+  <section class="card controls" id="controls-card" hidden>
+    <div class="control-row">
+      <label id="fps-label">Output FPS
+        <select id="fps">
+          <option value="5">5 fps (fastest)</option>
+          <option value="10" selected>10 fps</option>
+          <option value="15">15 fps</option>
+          <option value="24">24 fps (smoothest, slowest)</option>
+        </select>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="invert">
+        Invert (white = far)
+      </label>
+    </div>
+    <div class="control-row buttons">
+      <button id="convert" class="primary">Convert to depth map</button>
+      <button id="cancel" class="danger" hidden>Cancel</button>
+      <a id="download" class="button download" hidden download>⬇ Download</a>
+    </div>
+    <p class="note" id="format-note">Browser output is <strong>WebM</strong> (browsers can't encode MP4 here).
+      The <a href="https://github.com/nababuddin/depthreel" target="_blank" rel="noopener">CLI</a> gives MP4 with audio.</p>
+    <div id="progress-wrap" hidden>
+      <div class="progress-track"><div id="progress-bar"></div></div>
+      <p id="progress-text" class="progress-text"></p>
+    </div>
+    <p id="status" class="status" role="status"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+
+  <section class="card how">
+    <h2>How it works</h2>
+    <ol>
+      <li>Your file never leaves this tab. The Depth Anything V2 Small model
+          (~25–100&nbsp;MB depending on your GPU) downloads once from Hugging Face and is cached by your browser.</li>
+      <li>Each frame is analysed on your own device — WebGPU if available, otherwise WebAssembly (slower).</li>
+      <li>Brightness is temporally smoothed so the depth map doesn't flicker, same as the DepthReel CLI.</li>
+    </ol>
+    <p class="dim">First run includes the one-time model download. Chrome/Edge give the fastest (WebGPU) experience.</p>
+  </section>
+</main>
+
+<footer>
+  <p>DepthReel is open source (MIT) by
+     <a href="https://github.com/nababuddin" target="_blank" rel="noopener">Seikh Nabab Uddin</a> ·
+     <a href="https://github.com/nababuddin/depthreel" target="_blank" rel="noopener">github.com/nababuddin/depthreel</a></p>
+  <p class="dim">Model: Depth Anything V2 Small (Apache-2.0) via Transformers.js. Your media is processed locally and never uploaded.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
