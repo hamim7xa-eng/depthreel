@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Model weights — never commit these (see README "Get the model")
+models/
+*.onnx
+*.onnx_data
+*.pth
+*.safetensors
+
+# Media / outputs
+*.mp4
+*.mov
+*.mkv
+*.webm
+*-depth.mp4
+examples/output/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+.pytest_cache/
