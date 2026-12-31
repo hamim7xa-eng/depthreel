@@ -23,6 +23,13 @@
 
 DepthReel একটি ছোট, মনোযোগী Python CLI, যা [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) Small মডেলকে [ONNX Runtime](https://onnxruntime.ai/)-এর মাধ্যমে চালিয়ে আপনার ভিডিওকে ফ্রেম ধরে ধরে depth map-এ রূপান্তর করে। এটি ControlNet, ComfyUI এবং অন্যান্য AI ভিডিও ওয়ার্কফ্লোর জন্য depth control ভিডিও তৈরির উদ্দেশ্যে বানানো — কিন্তু এটি যেকোনো জায়গাতেই কাজে লাগে যেখানে আপনার একটি depth pass দরকার।
 
+## এটি যাদের জন্য
+
+- 🎥 AI ভিডিও নির্মাতা, যাদের ControlNet / ComfyUI / Runway / Pika ওয়ার্কফ্লোর জন্য depth control ভিডিও দরকার
+- 🎬 ভিডিও সম্পাদক, যারা depth-ভিত্তিক effect, masking বা compositing নিয়ে পরীক্ষা করছেন
+- 🔒 যারা চান না তাদের ফুটেজ cloud সার্ভিসে upload হোক
+- 🛠️ ডেভেলপার, যারা একটি সহজ, পাঠযোগ্য depth-estimation পাইপলাইন খুঁজছেন, যা তারা fork করে নিজের মতো করে নিতে পারবেন
+
 ## বৈশিষ্ট্য
 
 - 🖥️ **শুধু CPU, লোকাল** — GPU লাগে না, API key লাগে না, আপনার ফুটেজ আপনার মেশিনেই থাকে
