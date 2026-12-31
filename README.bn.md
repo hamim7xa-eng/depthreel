@@ -1,109 +1,127 @@
-# depthreel
+# DepthReel 🎬
 
 [English](README.md) · বাংলা
 
-যেকোনো ভিডিওকে grayscale depth-map ভিডিওতে রূপান্তর করুন (সাদা = কাছে, কালো = দূরে) — ControlNet, ComfyUI, Runway, Pika এবং অন্যান্য AI ভিডিও ওয়ার্কফ্লোর জন্য তৈরি।
+**যেকোনো ভিডিওকে grayscale depth-map ভিডিওতে রূপান্তর করুন — সম্পূর্ণ লোকালভাবে, শুধু CPU-তে। কোনো cloud নেই, কোনো API key নেই, কোনো upload নেই।**
 
-depthreel সম্পূর্ণভাবে আপনার নিজের মেশিনে চলে। কোনো cloud নেই, কোনো API key নেই, কোনো upload নেই। এটি [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2)-এর Small ভ্যারিয়েন্ট ONNX হিসেবে CPU-তে চালায় এবং ফ্রেম ধরে ধরে streaming করে, তাই লম্বা ভিডিওতেও মেমরি ব্যবহার কম থাকে।
+সাদা = ক্যামেরার কাছে। কালো = দূরে। ঠিক যেমনটা AI ভিডিও টুলগুলো আশা করে।
 
-## depthreel কেন
+DepthReel একটি ছোট, মনোযোগী Python CLI, যা [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) Small মডেলকে [ONNX Runtime](https://onnxruntime.ai/)-এর মাধ্যমে চালিয়ে আপনার ভিডিওকে ফ্রেম ধরে ধরে depth map-এ রূপান্তর করে। এটি ControlNet, ComfyUI এবং অন্যান্য AI ভিডিও ওয়ার্কফ্লোর জন্য depth control ভিডিও তৈরির উদ্দেশ্যে বানানো — কিন্তু এটি যেকোনো জায়গাতেই কাজে লাগে যেখানে আপনার একটি depth pass দরকার।
 
-- **লোকাল ও প্রাইভেট।** আপনার ফুটেজ কখনো আপনার কম্পিউটার ছাড়ে না।
-- **CPU-only।** GPU লাগে না; আধুনিক ল্যাপটপেই চলে।
-- **ভালো ডিফল্ট।** অডিও সংরক্ষিত থাকে, depth temporal smoothing সহ ম্যাপ করা হয় যাতে ফ্লিকার কমে, আর আউটপুট H.264 MP4 হয়।
-- **স্ক্রিপ্ট করা যায়।** CLI ব্যাচ ওয়ার্কফ্লোর জন্য তৈরি এবং সবকিছুর ওপর নিখুঁত নিয়ন্ত্রণ দেয়।
+| আগে (input) | পরে (depth map) |
+|---|---|
+| RGB ভিডিও | grayscale, মসৃণ gradient, সাদা = কাছে |
+
+## বৈশিষ্ট্য
+
+- 🖥️ **শুধু CPU, লোকাল** — GPU লাগে না, API key লাগে না, আপনার ফুটেজ আপনার মেশিনেই থাকে
+- 📦 **ছোট মডেল** — Depth Anything V2 Small ONNX, প্রায় 25 MB, প্রথম রানে একবার ডাউনলোড হয়
+- 🎞️ **streaming পাইপলাইন** — ফ্রেম decode → infer → encode হয়, তাই লম্বা ভিডিওতেও মেমরি ব্যবহার সীমিত থাকে
+- 🔊 **অডিও সংরক্ষিত** — মূল অডিও ট্র্যাক আউটপুটে কপি করা হয়
+- 🌊 **temporal smoothing** — exponential smoothing ফ্রেম-থেকে-ফ্রেমে depth-এর ফ্লিকার কমায়
+- 📁 **ব্যাচ মোড** — একবারে একটি পুরো ফোল্ডার প্রসেস করুন, recursive অপশনসহ
+- 🐳 **Docker সাপোর্ট** — image তৈরি করুন এবং যেকোনো জায়গায় চালান
 
 ## প্রয়োজনীয়তা
 
-- Python 3.10 বা তার নতুন সংস্করণ
-- `PATH`-এ `ffmpeg` এবং `ffprobe` ([download](https://ffmpeg.org/download.html))
-- ইন্টারনেট সংযোগ শুধু প্রথমবার, যখন মডেলটি ডাউনলোড হয় (প্রায় 25 MB), তারপর থেকে এটি cache থেকে লোড হয়
+- Python 3.10+
+- আপনার `PATH`-এ `ffmpeg` এবং `ffprobe` ([download](https://ffmpeg.org/download.html))
+- প্রথম রানের জন্য ইন্টারনেট সংযোগ (মডেল ডাউনলোড); এরপর এটি cache থেকে লোড হয়
 
 ## ইনস্টলেশন
 
 ```bash
-pip install depthreel
+git clone https://github.com/nababuddin/depthreel.git
+cd depthreel
+pip install .
 ```
 
 ## ব্যবহার
 
 ```bash
-# সবচেয়ে সহজ রূপ: input-এর পাশে clip_depth.mp4 লেখে
-depthreel clip.mp4
+# input-এর পাশে input_depth.mp4 লেখে
+depthreel input.mp4
 
 # স্পষ্ট আউটপুট পথ
-depthreel clip.mp4 -o depth.mp4
+depthreel input.mp4 -o depth.mp4
 
-# ছোট আউটপুটের জন্য 720p-তে downscale করুন, 2 ফ্রেমে 1টি করে নিন
-depthreel clip.mp4 --max-height 720 --frame-step 2
+# দ্রুত প্রসেসিংয়ের জন্য 720p-তে downscale করুন
+depthreel input.mp4 --max-width 1280
 
-# একটি পুরো ফোল্ডার প্রসেস করুন
-depthreel ./clips --recursive --out-dir ./depth
+# 2 ফ্রেমে 1টি প্রসেস করুন (আউটপুট fps অর্ধেক হয়)
+depthreel input.mp4 --every 2
+
+# একটি ফোল্ডারের সব ভিডিও প্রসেস করুন
+depthreel ./clips --out-dir ./depth
+
+# ফোল্ডার recursive-ভাবে, depth উল্টানো, অডিও ছাড়া
+depthreel ./clips -r --out-dir ./depth --invert --no-audio
 ```
 
-## অপশনসমূহ
+### অপশনসমূহ
 
-| অপশন | ডিফল্ট | বিবরণ |
-| --- | --- | --- |
-| `-o`, `--output` | `<input>_depth.mp4` | আউটপুট ফাইল (শুধু একটি মাত্র input-এর ক্ষেত্রে) |
-| `--out-dir` | — | ব্যাচ আউটপুটের ডিরেক্টরি |
-| `-r`, `--recursive` | বন্ধ | input ডিরেক্টরিগুলো recursive-ভাবে ঘুরে দেখুন |
-| `--max-height` | `0` (বন্ধ) | এত pixel উচ্চতায় downscale করুন (aspect ratio বজায় থাকে) |
-| `--frame-step N` | `1` | প্রতি Nটি ফ্রেমের মধ্যে 1টি প্রসেস করুন; আউটপুট fps সেই অনুযায়ী কমে |
+| ফ্ল্যাগ | ডিফল্ট | বিবরণ |
+|---|---|---|
+| `-o, --output PATH` | `<input>_depth.mp4` | আউটপুট ফাইল (শুধু একটি মাত্র input ফাইলের জন্য) |
+| `--out-dir DIR` | — | ব্যাচ আউটপুটের ডিরেক্টরি |
+| `-r, --recursive` | বন্ধ | input ডিরেক্টরিগুলো recursive-ভাবে অনুসন্ধান করুন |
+| `--max-width N` | — | এত pixel প্রস্থে downscale করুন (aspect ratio বজায় থাকে) |
+| `--every N` | `1` | প্রতি Nটি ফ্রেমের মধ্যে 1টি প্রসেস করুন |
 | `--invert` | বন্ধ | depth উল্টে দিন (কালো = কাছে) |
-| `--no-audio` | বন্ধ | মূল অডিও ট্র্যাক ফেলে দিন |
-| `--smooth A` | `0.35` | temporal smoothing-এর মাত্রা, `0` থেকে `0.95` পর্যন্ত |
-| `--overwrite` | বন্ধ | বিদ্যমান আউটপুট প্রতিস্থাপন করুন |
-| `-q`, `--quiet` | বন্ধ | progress bar লুকান |
-| `-v`, `--verbose` | বন্ধ | ডিবাগ আউটপুট দেখান |
-| `--version` | — | সংস্করণ ছাপুন এবং বেরিয়ে যান |
+| `--no-audio` | বন্ধ | মূল অডিও বাদ দিন |
+| `--smoothing A` | `0.5` | temporal smoothing-এর মাত্রা, 0.0–1.0 (`1.0` = বন্ধ) |
+| `--model-path PATH` | cache | লোকাল ONNX মডেল ফাইল ব্যবহার করুন |
+| `--overwrite` | বন্ধ | বিদ্যমান আউটপুট ফাইল প্রতিস্থাপন করুন |
+| `-q, --quiet` | বন্ধ | progress bar বন্ধ করুন |
+| `--version` | — | সংস্করণ দেখান এবং বেরিয়ে যান |
 
 > [!TIP]
-> **একটি ফ্রেমে পরীক্ষা করুন আগে।** আপনি যে লুক চান তা ঠিক করতে একটি ছোট ক্লিপে `--max-height` আর `--smooth` নিয়ে পরীক্ষা করুন, তারপর পুরো ভিডিওতে চালান।
+> CPU-তে দ্রুততর রানের জন্য `--max-width 640` অথবা `--every 2` চেষ্টা করুন। depth map-এর সাধারণত উচ্চ resolution লাগে না।
 
 ## Docker
 
 ```bash
 docker build -t depthreel .
-docker run --rm -v "$PWD:/data" depthreel /data/clip.mp4
+docker run --rm -v "$PWD:/data" depthreel /data/input.mp4 -o /data/depth.mp4
 ```
 
 ## এটি কীভাবে কাজ করে
 
-1. `ffprobe` input যাচাই করে এবং এর মাত্রা, fps ও অডিও ট্র্যাক পড়ে।
-2. `ffmpeg` ফ্রেম decode করে; প্রতিটি ফ্রেম 518x518-তে resize করে Depth Anything V2 Small ONNX মডেল দিয়ে চালানো হয়।
-3. depth percentile দিয়ে normalize করা হয়, temporal smoothing করা হয়, এবং grayscale-এ রূপান্তর করা হয়।
-4. ফলাফল H.264 MP4 হিসেবে encode করা হয় এবং মূল অডিও আবার যোগ করা হয়।
+1. `ffprobe` input পড়ে (মাত্রা, fps, অডিও আছে কিনা)।
+2. `ffmpeg` কাঁচা RGB ফ্রেম পাইপ করে; প্রতিটি ফ্রেম 518×518-তে resize করে মডেল দিয়ে চালানো হয়।
+3. কাঁচা depth 1st/99th percentile দিয়ে normalize করা হয় (outlier-প্রতিরোধী), আগের ফ্রেমের সঙ্গে blend করা হয়, এবং grayscale-এ রূপান্তর করা হয়।
+4. ফ্রেমগুলো H.264 MP4 হিসেবে encode করা হয়; মূল অডিও mux করে ফিরিয়ে দেওয়া হয়।
 
 ## সমস্যা সমাধান
 
 | সমস্যা | সমাধান |
-| --- | --- |
-| `ffmpeg not found` | ffmpeg ইনস্টল করুন এবং নিশ্চিত করুন এটি `PATH`-এ আছে |
-| প্রথম রান ধীর | মডেলটি একবার ডাউনলোড হয় (প্রায় 25 MB) এবং cache করা হয় |
-| আউটপুট ফ্লিকার করে | `--smooth` বাড়ান, যেমন `0.6` |
-| depth উল্টো মনে হয় | `--invert` ব্যবহার করুন |
-| খুব ধীর | `--max-height 720` দিয়ে downscale করুন অথবা `--frame-step 2` ব্যবহার করুন |
+|---|---|
+| `ffmpeg not found on PATH` | ffmpeg ইনস্টল করুন এবং টার্মিনাল আবার চালু করুন |
+| প্রথম রান ধীর / ডাউনলোড হয় | স্বাভাবিক — মডেলটি একবার ডাউনলোড হয় এবং `~/.cache/depthreel/`-এ cache করা হয় |
+| আউটপুট ফ্লিকার করে | `--smoothing` কমান (যেমন `0.3`) |
+| depth "ভুল দিকে" মনে হয় | `--invert` যোগ করুন — কিছু টুল কালো = কাছে আশা করে |
+| খুব ধীর | `--max-width 640` দিয়ে downscale করুন অথবা `--every 2` ব্যবহার করুন |
+| আউটপুট ফাইল আগে থেকেই আছে | `--overwrite` যোগ করুন অথবা অন্য আউটপুট পথ বেছে নিন |
 
 আরও জানতে [FAQ ও ব্যবহারকারী গাইড](docs/FAQ.md) দেখুন।
 
 ## রোডম্যাপ
 
-- [ ] Web UI (drag-and-drop)
-- [ ] GPU ব্যাকএন্ড (CUDA / CoreML / DirectML)
-- [ ] ব্যাচ queue ও preset
-- [ ] side-by-side ও colorized depth আউটপুট
-- [ ] Base মডেলের সাপোর্ট (বড়, ধীর, আরও বিস্তারিত)
+- [ ] Web UI (drag-and-drop, ব্রাউজারে preview)
+- [ ] GPU execution provider (CUDA / CoreML / DirectML)
+- [ ] Base/Large মডেলের সাপোর্ট (নিচের লাইসেন্স নোট দেখুন)
+- [ ] colorized depth আউটপুট (turbo/inferno colormap)
+- [ ] পাশাপাশি (input + depth) তুলনামূলক ভিডিও
 
-আইডিয়া আছে? [issue খুলুন](https://github.com/nababuddin/depthreel/issues)।
+আইডিয়া আছে? [issue খুলুন](https://github.com/nababuddin/depthreel/issues) অথবা [ISSUES.md](ISSUES.md) দেখুন।
 
 ## অবদান রাখা
 
-অবদান স্বাগত — [CONTRIBUTING.md](CONTRIBUTING.md) দেখুন। ভালো প্রথম কাজগুলো [ISSUES.md](ISSUES.md)-এ তালিকাভুক্ত আছে।
+অবদান স্বাগত! [CONTRIBUTING.md](CONTRIBUTING.md) পড়ুন এবং [ISSUES.md](ISSUES.md)-এ কাজের তালিকা দেখুন।
 
 ## লাইসেন্স
 
-কোড: MIT, [LICENSE](LICENSE) দেখুন।
+MIT — [LICENSE](LICENSE) দেখুন।
 
 > [!WARNING]
-> **মডেলের লাইসেন্স আলাদা।** Depth Anything V2-এর **Small** ভ্যারিয়েন্ট Apache-2.0 লাইসেন্সের অধীনে, কিন্তু **Base, Large এবং Giant** ভ্যারিয়েন্টগুলো **CC-BY-NC-4.0** লাইসেন্সের অধীনে — অর্থাৎ শুধু অ-বাণিজ্যিক (non-commercial) ব্যবহারের জন্য। depthreel শুধু Small মডেলটিই ডাউনলোড করে। আপনি যদি অন্য কোনো ভ্যারিয়েন্ট ব্যবহার করেন, তাহলে তার লাইসেন্স মেনে চলা আপনার দায়িত্ব।
+> **মডেলের লাইসেন্স:** DepthReel Depth Anything V2-এর **Small** ভ্যারিয়েন্ট ডাউনলোড করে, যা **Apache-2.0** লাইসেন্সের অধীনে। Base, Large এবং Giant ভ্যারিয়েন্টগুলো **CC-BY-NC-4.0** (শুধু অ-বাণিজ্যিক) — আপনি যদি সেগুলো ব্যবহার করেন, তাহলে সেগুলোর লাইসেন্স মেনে চলা আপনার দায়িত্ব।
