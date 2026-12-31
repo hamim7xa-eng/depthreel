@@ -23,13 +23,6 @@
 
 DepthReel একটি ছোট, মনোযোগী Python CLI, যা [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) Small মডেলকে [ONNX Runtime](https://onnxruntime.ai/)-এর মাধ্যমে চালিয়ে আপনার ভিডিওকে ফ্রেম ধরে ধরে depth map-এ রূপান্তর করে। এটি ControlNet, ComfyUI এবং অন্যান্য AI ভিডিও ওয়ার্কফ্লোর জন্য depth control ভিডিও তৈরির উদ্দেশ্যে বানানো — কিন্তু এটি যেকোনো জায়গাতেই কাজে লাগে যেখানে আপনার একটি depth pass দরকার।
 
-## এটি যাদের জন্য
-
-- 🎥 AI ভিডিও নির্মাতা, যাদের ControlNet / ComfyUI / Runway / Pika ওয়ার্কফ্লোর জন্য depth control ভিডিও দরকার
-- 🎬 ভিডিও সম্পাদক, যারা depth-ভিত্তিক effect, masking বা compositing নিয়ে পরীক্ষা করছেন
-- 🔒 যারা চান না তাদের ফুটেজ cloud সার্ভিসে upload হোক
-- 🛠️ ডেভেলপার, যারা একটি সহজ, পাঠযোগ্য depth-estimation পাইপলাইন খুঁজছেন, যা তারা fork করে নিজের মতো করে নিতে পারবেন
-
 ## বৈশিষ্ট্য
 
 - 🖥️ **শুধু CPU, লোকাল** — GPU লাগে না, API key লাগে না, আপনার ফুটেজ আপনার মেশিনেই থাকে
@@ -122,6 +115,30 @@ docker run --rm -v "$PWD:/data" depthreel /data/input.mp4 -o /data/depth.mp4
 3. কাঁচা depth 1st/99th percentile দিয়ে normalize করা হয় (outlier-প্রতিরোধী), আগের ফ্রেমের সঙ্গে blend করা হয়, এবং grayscale-এ রূপান্তর করা হয়।
 4. ফ্রেমগুলো H.264 MP4 হিসেবে encode করা হয়; মূল অডিও mux করে ফিরিয়ে দেওয়া হয়।
 
+## আর্কিটেকচার
+
+```
+input.mp4
+    │
+    ▼
+┌──────────────┐   raw RGB frames   ┌───────────────────┐
+│   ffmpeg     │ ─────────────────▶ │  Depth Anything   │
+│  (decode)    │                    │  V2 Small (ONNX)  │
+└──────────────┘                    └─────────┬─────────┘
+                                              │ raw depth
+                                              ▼
+                                    ┌───────────────────┐
+                                    │ normalize + smooth│
+                                    │ + colormap        │
+                                    └─────────┬─────────┘
+                                              │ gray frames
+                                              ▼
+┌──────────────┐   audio (copy)     ┌───────────────────┐
+│  original    │ ─────────────────▶ │   ffmpeg encode   │ ──▶ depth.mp4
+│  audio track │                    │   (H.264 MP4)     │
+└──────────────┘                    └───────────────────┘
+```
+
 ## সমস্যা সমাধান
 
 | সমস্যা | সমাধান |
@@ -134,6 +151,15 @@ docker run --rm -v "$PWD:/data" depthreel /data/input.mp4 -o /data/depth.mp4
 | আউটপুট ফাইল আগে থেকেই আছে | `--overwrite` যোগ করুন অথবা অন্য আউটপুট পথ বেছে নিন |
 
 আরও জানতে [FAQ ও ব্যবহারকারী গাইড](docs/FAQ.md) দেখুন।
+
+## ডেভেলপমেন্ট
+
+```bash
+git clone https://github.com/nababuddin/depthreel.git
+cd depthreel
+pip install -e ".[dev]"
+pytest
+```
 
 ## রোডম্যাপ
 
@@ -148,6 +174,12 @@ docker run --rm -v "$PWD:/data" depthreel /data/input.mp4 -o /data/depth.mp4
 ## অবদান রাখা
 
 অবদান স্বাগত! [CONTRIBUTING.md](CONTRIBUTING.md) পড়ুন এবং [ISSUES.md](ISSUES.md)-এ কাজের তালিকা দেখুন।
+
+## কৃতজ্ঞতা
+
+- [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) — depth estimation মডেল
+- [ONNX Runtime](https://onnxruntime.ai/) — inference engine
+- [FFmpeg](https://ffmpeg.org/) — ভিডিও decode/encode
 
 ## লাইসেন্স
 
