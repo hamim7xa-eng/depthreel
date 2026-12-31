@@ -6,11 +6,20 @@
 
 সাদা = ক্যামেরার কাছে। কালো = দূরে। ঠিক যেমনটা AI ভিডিও টুলগুলো আশা করে।
 
+**▶️ [এখনই ব্রাউজারে বিনামূল্যে চেষ্টা করুন](https://depthreel.vercel.app/)** — কোনো ইনস্টলেশন লাগবে না।
+
+[![DepthReel demo](docs/demo.gif)](https://depthreel.vercel.app/)
+
+*depthreel-এর আউটপুট, এক পাশে মূল ভিডিওর সঙ্গে।*
+
 DepthReel একটি ছোট, মনোযোগী Python CLI, যা [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) Small মডেলকে [ONNX Runtime](https://onnxruntime.ai/)-এর মাধ্যমে চালিয়ে আপনার ভিডিওকে ফ্রেম ধরে ধরে depth map-এ রূপান্তর করে। এটি ControlNet, ComfyUI এবং অন্যান্য AI ভিডিও ওয়ার্কফ্লোর জন্য depth control ভিডিও তৈরির উদ্দেশ্যে বানানো — কিন্তু এটি যেকোনো জায়গাতেই কাজে লাগে যেখানে আপনার একটি depth pass দরকার।
 
-| আগে (input) | পরে (depth map) |
-|---|---|
-| RGB ভিডিও | grayscale, মসৃণ gradient, সাদা = কাছে |
+## এটি যাদের জন্য
+
+- 🎥 AI ভিডিও নির্মাতা, যাদের ControlNet / ComfyUI / Runway / Pika ওয়ার্কফ্লোর জন্য depth control ভিডিও দরকার
+- 🎬 ভিডিও সম্পাদক, যারা depth-ভিত্তিক effect, masking বা compositing নিয়ে পরীক্ষা করছেন
+- 🔒 যারা চান না তাদের ফুটেজ cloud সার্ভিসে upload হোক
+- 🛠️ ডেভেলপার, যারা একটি সহজ, পাঠযোগ্য depth-estimation পাইপলাইন খুঁজছেন, যা তারা fork করে নিজের মতো করে নিতে পারবেন
 
 ## বৈশিষ্ট্য
 
@@ -56,6 +65,12 @@ depthreel ./clips --out-dir ./depth
 
 # ফোল্ডার recursive-ভাবে, depth উল্টানো, অডিও ছাড়া
 depthreel ./clips -r --out-dir ./depth --invert --no-audio
+
+# colorized depth (turbo colormap)
+depthreel input.mp4 --colormap turbo
+
+# পাশাপাশি তুলনা: বামে মূল, ডানে depth
+depthreel input.mp4 --side-by-side
 ```
 
 ### অপশনসমূহ
@@ -70,6 +85,8 @@ depthreel ./clips -r --out-dir ./depth --invert --no-audio
 | `--invert` | বন্ধ | depth উল্টে দিন (কালো = কাছে) |
 | `--no-audio` | বন্ধ | মূল অডিও বাদ দিন |
 | `--smoothing A` | `0.5` | temporal smoothing-এর মাত্রা, 0.0–1.0 (`1.0` = বন্ধ) |
+| `--colormap NAME` | `grayscale` | `grayscale`, `turbo`, `inferno`, `viridis`, অথবা `jet` |
+| `--side-by-side` | বন্ধ | বামে মূল ভিডিও, ডানে depth (আউটপুটের প্রস্থ দ্বিগুণ) |
 | `--model-path PATH` | cache | লোকাল ONNX মডেল ফাইল ব্যবহার করুন |
 | `--overwrite` | বন্ধ | বিদ্যমান আউটপুট ফাইল প্রতিস্থাপন করুন |
 | `-q, --quiet` | বন্ধ | progress bar বন্ধ করুন |
@@ -84,6 +101,10 @@ depthreel ./clips -r --out-dir ./depth --invert --no-audio
 docker build -t depthreel .
 docker run --rm -v "$PWD:/data" depthreel /data/input.mp4 -o /data/depth.mp4
 ```
+
+## উদাহরণ
+
+[`examples/`](examples/) দেখুন — সেখানে একটি ছোট script আছে, যা একটি synthetic ভিডিও তৈরি করে এবং তার ওপর DepthReel চালায়, তাই নিজের ফুটেজ ছাড়াই আপনি পুরো পাইপলাইনটি পরীক্ষা করতে পারবেন।
 
 ## এটি কীভাবে কাজ করে
 
@@ -107,11 +128,11 @@ docker run --rm -v "$PWD:/data" depthreel /data/input.mp4 -o /data/depth.mp4
 
 ## রোডম্যাপ
 
-- [ ] Web UI (drag-and-drop, ব্রাউজারে preview)
+- [x] Web UI (drag-and-drop, ব্রাউজারে preview)
+- [x] colorized depth আউটপুট (turbo/inferno/viridis/jet colormap)
+- [x] পাশাপাশি (input + depth) তুলনামূলক ভিডিও
 - [ ] GPU execution provider (CUDA / CoreML / DirectML)
 - [ ] Base/Large মডেলের সাপোর্ট (নিচের লাইসেন্স নোট দেখুন)
-- [ ] colorized depth আউটপুট (turbo/inferno colormap)
-- [ ] পাশাপাশি (input + depth) তুলনামূলক ভিডিও
 
 আইডিয়া আছে? [issue খুলুন](https://github.com/nababuddin/depthreel/issues) অথবা [ISSUES.md](ISSUES.md) দেখুন।
 
