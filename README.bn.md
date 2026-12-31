@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="DepthReel logo" width="96" height="96">
+</p>
+
 # DepthReel 🎬
 
 [English](README.md) · বাংলা
@@ -6,11 +10,16 @@
 
 সাদা = ক্যামেরার কাছে। কালো = দূরে। ঠিক যেমনটা AI ভিডিও টুলগুলো আশা করে।
 
-**▶️ [এখনই ব্রাউজারে বিনামূল্যে চেষ্টা করুন](https://depthreel.vercel.app/)** — কোনো ইনস্টলেশন লাগবে না।
+**▶️ [এখনই ব্রাউজারে বিনামূল্যে চেষ্টা করুন](https://nababuddin.github.io/depthreel/)** — কোনো ইনস্টলেশন লাগবে না।
 
-[![DepthReel demo](docs/demo.gif)](https://depthreel.vercel.app/)
+![DepthReel demo](docs/demo.gif)
 
 *depthreel-এর আউটপুট, এক পাশে মূল ভিডিওর সঙ্গে।*
+
+| | |
+|---|---|
+| **input** | আপনার মূল RGB ভিডিও |
+| **output** | একটি grayscale depth-map ভিডিও — subject উজ্জ্বল সাদা, পটভূমি কালোয় মিলিয়ে যায় |
 
 DepthReel একটি ছোট, মনোযোগী Python CLI, যা [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) Small মডেলকে [ONNX Runtime](https://onnxruntime.ai/)-এর মাধ্যমে চালিয়ে আপনার ভিডিওকে ফ্রেম ধরে ধরে depth map-এ রূপান্তর করে। এটি ControlNet, ComfyUI এবং অন্যান্য AI ভিডিও ওয়ার্কফ্লোর জন্য depth control ভিডিও তৈরির উদ্দেশ্যে বানানো — কিন্তু এটি যেকোনো জায়গাতেই কাজে লাগে যেখানে আপনার একটি depth pass দরকার।
 
